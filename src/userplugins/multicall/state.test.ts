@@ -64,6 +64,21 @@ test("toggleSaved adds then removes", () => {
     assert.deepEqual(toggleSaved(once, call), []);
 });
 
+// Vencord hands plugins its settings arrays as proxies. Electron's IPC cannot clone a proxy, so storing one breaks every
+// later settings save
+const proxied = <T extends object>(list: T[]) => new Proxy(list.map(e => new Proxy(e, {})), {});
+
+test("addRecent returns entries IPC can clone when given settings proxies", () => {
+    const list = addRecent(proxied([{ channelId: "1", label: "a", at: 1 }]), { channelId: "2", label: "b", at: 2 }, 8);
+    assert.doesNotThrow(() => structuredClone(list));
+});
+
+test("toggleSaved returns entries IPC can clone when given settings proxies", () => {
+    const saved = proxied([{ channelId: "1", label: "a" }, { channelId: "2", label: "b" }]);
+    assert.doesNotThrow(() => structuredClone(toggleSaved(saved, { channelId: "3", label: "c" })));
+    assert.doesNotThrow(() => structuredClone(toggleSaved(saved, { channelId: "1", label: "a" })));
+});
+
 test("assessConcurrency: none, single, multiple", () => {
     assert.equal(assessConcurrency(base).level, "none");
 

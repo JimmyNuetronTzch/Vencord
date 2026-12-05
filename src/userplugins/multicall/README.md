@@ -2,7 +2,7 @@
 
 A Vencord plugin for managing every voice connection of your Discord account from one dashboard. It also includes a built-in test that finds out whether Discord lets one client hold a second call.
 
-**Status (2026-12-04):** builds, typechecks, lints and passes 16 unit tests. **No voice behaviour has been tested in a live client yet.** Two simultaneous calls in one client are **not implemented** and **not proven possible**. See [ARCHITECTURE.md](ARCHITECTURE.md).
+**Status (2026-12-05):** builds, typechecks, lints and passes 18 unit tests. Dashboard, join, leave, mute, deafen and saved/recent calls are tested in a live client ([TESTING.md](TESTING.md) §4). **One Discord client holds one call**: the second-connection test moved the session out of its call from both a private call and a server channel. Two calls at once could only come from two sessions (phone, PTB/Canary, browser), which is untested (T1). See [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Features
 | Feature | State |

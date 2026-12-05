@@ -116,8 +116,12 @@ export function snapshotKey(snapshot: HubSnapshot): string {
     return JSON.stringify(snapshot);
 }
 
+// Lists arrive as Vencord settings proxies, which Electron's IPC cannot clone. Storing one makes every later settings
+// save fail, so only plain copies go back into settings
+const copy = <T extends object>(entry: T): T => ({ ...entry });
+
 export function addRecent(list: RecentCall[], entry: RecentCall, max: number): RecentCall[] {
-    return [entry, ...list.filter(c => c.channelId !== entry.channelId)].slice(0, Math.max(0, max));
+    return [entry, ...list.filter(c => c.channelId !== entry.channelId)].slice(0, Math.max(0, max)).map(copy);
 }
 
 export function isSaved(list: SavedCall[], channelId: string): boolean {
@@ -125,9 +129,10 @@ export function isSaved(list: SavedCall[], channelId: string): boolean {
 }
 
 export function toggleSaved(list: SavedCall[], call: SavedCall): SavedCall[] {
-    return isSaved(list, call.channelId)
+    return (isSaved(list, call.channelId)
         ? list.filter(c => c.channelId !== call.channelId)
-        : [...list, call];
+        : [...list, call]
+    ).map(copy);
 }
 
 export function assessConcurrency(snapshot: HubSnapshot): ConcurrencyAssessment {

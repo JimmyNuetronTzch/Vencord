@@ -231,7 +231,7 @@ function Lists() {
                 secondary={{
                     label: () => "Remove",
                     onClick: row => {
-                        settings.store.savedCalls = savedCalls.filter(c => c.channelId !== row.channelId);
+                        settings.store.savedCalls = toggleSaved(savedCalls, { channelId: row.channelId, label: channelLabel(row) });
                     }
                 }}
             />

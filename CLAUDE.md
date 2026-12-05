@@ -23,5 +23,6 @@
 - Resolve Discord internals that no upstream plugin uses with non-throwing `find(filters...)` at runtime. Hide the feature when the lookup misses.
 - Keep `state.ts` free of Discord imports so `node:test` can run it.
 - Never read `@webpack/common` stores at module top level (e.g. `const list = [VoiceStateStore]`). They are `let` bindings assigned after plugins load, so read them inside functions. Typecheck, lint and the build cannot catch this.
+- Never put values read from `settings.store` or `settings.use` back into settings inside a new array or object (`[...list, x]`, `list.filter(...)`). The entries are proxies that Electron's IPC can't clone, so every later Vencord settings save fails silently, for all plugins. Store plain copies (`state.ts` helpers do). Check by reading `plugins.MultiCall` in `%APPDATA%\Vencord\settings\settings.json`.
 - Mark every claim in ARCHITECTURE.md as [S] source, [R] runtime-observed, [D] Discord docs or [U] unverified.
 - Make targeted edits. After each work session, update TODO.md and the DEVELOPMENT.md log.
