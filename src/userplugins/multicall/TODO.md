@@ -4,7 +4,8 @@
 - [ ] **Live load check:** reload Discord, enable MultiCall, run M1–M6 (TESTING.md). Record console errors.
 - [ ] **T1:** one account in voice on two sessions at once (phone + desktop). Record the result in TESTING.md.
 - [ ] **T2:** run the second-connection test in the dashboard. Paste "Copy report" into TESTING.md.
-- [ ] Commit the plugin and docs on `multicall/dev` (needs owner approval), then push to the fork (needs approval).
+- [x] Commit the plugin and docs on `multicall/dev` (`9605f866`).
+- [ ] Push `multicall/dev` to the fork (needs owner approval).
 - [ ] Verify the [U] internals in ARCHITECTURE.md §8 from the DevTools console. Update evidence levels to [R].
 
 ## P1: build the path the tests choose (ARCHITECTURE.md §7)
