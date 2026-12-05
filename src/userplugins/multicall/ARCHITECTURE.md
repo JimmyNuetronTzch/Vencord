@@ -2,11 +2,12 @@
 
 Baseline: Vencord `ce9355e9` (v1.15.18), Discord desktop `app-1.0.9271`. Updated 2026-12-04.
 Evidence: **[S]** read in source or type stubs · **[D]** Discord developer docs · **[R]** observed in a live client · **[U]** unverified.
-Nothing below is [R] yet: no live test has been run.
+[R] items come from the first live run on 2026-12-05 (TESTING.md §4).
 
 ## 1. Feasibility verdict
 **Can one account hold several independent voice connections at once?**
-- **In one client session:** unknown. The client is built around one connection [S], and nothing official says the server allows more. The built-in **second-connection test** (T2) settles the Gateway half of the question.
+- **In one client session, private call + server channel:** not possible [R]. 231 ms after op 4 for a server channel, the Gateway removed this session's private-call voice state. The grant for the server channel came 22 ms later, so the server moved the session: the client did not drop the call itself.
+- **In one client session, two server channels:** unknown. The client is built around one connection [S]. Bots get one voice state per guild, so servers may differ from private calls [I]. T2 run from a server voice channel settles it. The test now requires that.
 - **Across several sessions** (phone + desktop, or Stable + PTB/Canary, each logged in normally): unknown. Community reports contradict each other and there is no official statement (§6). Manual test **T1** settles it in about a minute.
 - **Re-implementing the voice stack with the account token is ruled out.** It is a self-bot pattern and needs DAVE end-to-end encryption.
 
@@ -63,5 +64,12 @@ Dashboard.tsx  modal UI
 - **T2 = single, T1 passes** → build P1-A (multi-session bridge). Each call is a real, separate official session.
 - **Both fail** → one call per account. MultiCall stays a hub with fast switching. Say so plainly.
 
-## 8. Unverified internals used (verify in a live client)
-`GatewayConnectionStore.getSocket().voiceStateUpdate({guildId, channelId, selfMute, selfDeaf, selfVideo})` · `FluxDispatcher._interceptors` is an array · `VOICE_SERVER_UPDATE` action carries `guildId` · `toggleSelfMute`/`toggleSelfDeaf` module · `selectVoiceChannel(null)` leaves · DM voice states are keyed `"@me"`.
+## 8. Discord internals used
+Verified [R] in the 2026-12-05 run:
+- `GatewayConnectionStore.getSocket().voiceStateUpdate({guildId, channelId, selfMute, selfDeaf, selfVideo})`: the server answered with the requested channel
+- `FluxDispatcher.addInterceptor` and an array `_interceptors`: installed, verified and removed
+- The `VOICE_SERVER_UPDATE` action carries `guildId` and `endpoint`
+- Voice-state actions carry `sessionId`; a private call's state has `guildId: null`
+- `selectVoiceChannel(channelId)` rejoins
+
+Still unverified [U]: the `toggleSelfMute`/`toggleSelfDeaf` module · `selectVoiceChannel(null)` leaves · DM voice states are keyed `"@me"` in `getAllVoiceStates()`.

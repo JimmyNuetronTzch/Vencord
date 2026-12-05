@@ -193,7 +193,9 @@ export function probeBlocker(channelId: string): string | null {
     const channel = ChannelStore.getChannel(channelId);
     if (!channel || !VOICE_CHANNEL_TYPES.has(channel.type)) return "Not a server voice channel";
 
-    const originGuildId = ChannelStore.getChannel(originId)?.guild_id ?? null;
+    // Already tested (private call is dropped), and rejoining one can ring its members
+    const originGuildId = ChannelStore.getChannel(originId)?.guild_id;
+    if (!originGuildId) return "Start from a server voice channel, not a private call";
     if (channel.guild_id === originGuildId) return "Same server as your call";
     if (!PermissionStore.can(PermissionsBits.CONNECT, channel)) return "No permission to join";
 

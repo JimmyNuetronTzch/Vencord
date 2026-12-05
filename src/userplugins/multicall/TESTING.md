@@ -33,7 +33,7 @@ Use a test server, and an alt account where you can. Keep DevTools open (Ctrl+Sh
 **T1: two sessions (no plugin code involved).** Desktop in channel A of server 1. Phone (same account) joins channel B of server 2. Wait 30 s.
 - Record whether the desktop stays in A, and whether the dashboard's "Your other voice sessions" lists B.
 
-**T2: second connection on this client.** Join channel A. Save or join (then return to A) a channel B in another server. Open MultiCall → Second-connection test → **Test** on B → **Run test**. Wait about 10 s, then press **Copy report** and paste it below.
+**T2: second connection on this client.** Join channel A, a **server** voice channel (the test refuses private calls). Save or join (then return to A) a channel B in another server. Open MultiCall → Second-connection test → **Test** on B → **Run test**. Wait about 10 s, then press **Copy report** and paste it below.
 - `multi`: Gateway allowed it → TODO P1-B. `single`: one per session → TODO P1-A if T1 passed. `inconclusive` or `no-response`: run it twice more.
 - After any outcome you must be back in A. If not, that is a bug: record it.
 
@@ -41,3 +41,5 @@ Use a test server, and an alt account where you can. Keep DevTools open (Ctrl+Sh
 | Date | Test | Result | Notes |
 |---|---|---|---|
 | 2026-12-04 | M2 open dashboard | **FAIL → fixed, retest pending** | "useStateFromStores tried to load a non-existent store. Loaded 0 stores". `observer.ts` built its store arrays at module load, before Vencord's `@webpack/common` stores were assigned. Now built on first use. Bug dated from the first session; static checks cannot catch it |
+| 2026-12-05 | M2 open dashboard (after fix) | PASS | Dashboard rendered; the test ran from it |
+| 2026-12-05 | T2 from a **private call** → server channel (MaxHub › real) | `single` | Private-call state removed at 231 ms, server state granted at 253 ms, voice server at 418 ms, origin RTC `DISCONNECTED` at 8 s. Cleanup left MaxHub (removal seen at 8136 ms) and rejoined the call. Server→server not tested yet; the test now requires a server-channel origin |

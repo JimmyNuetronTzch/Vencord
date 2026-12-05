@@ -3,7 +3,8 @@
 ## P0: unblockers
 - [ ] **Live load check:** reload Discord, enable MultiCall, run M1–M6 (TESTING.md). Record console errors.
 - [ ] **T1:** one account in voice on two sessions at once (phone + desktop). Record the result in TESTING.md.
-- [ ] **T2:** run the second-connection test in the dashboard. Paste "Copy report" into TESTING.md.
+- [x] T2 from a private call: `single` (2026-12-05).
+- [ ] **T2 from a server voice channel** to a channel in another server. Paste "Copy report" into TESTING.md. This decides P1-A vs P1-B.
 - [x] Commit the plugin and docs on `multicall/dev` (`9605f866`).
 - [ ] Push `multicall/dev` to the fork (needs owner approval).
 - [ ] Verify the [U] internals in ARCHITECTURE.md §8 from the DevTools console. Update evidence levels to [R].

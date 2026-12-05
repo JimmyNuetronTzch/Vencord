@@ -80,6 +80,15 @@ function BannerCard() {
         );
     }
 
+    if (lastProbe?.outcome === "single" && lastProbe.origin.guildId === null) {
+        return (
+            <Banner variant="info" title="Two server calls are still untested">
+                The last test started from a private call, and Discord dropped that call when a server channel was requested.
+                Run the test again from a server voice channel to check whether two servers can stay connected.
+            </Banner>
+        );
+    }
+
     if (lastProbe?.outcome === "single") {
         return (
             <Banner variant={OUTCOME_VARIANT.single} title="One call per Discord session">
