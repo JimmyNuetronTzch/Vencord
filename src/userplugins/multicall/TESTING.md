@@ -40,4 +40,4 @@ Use a test server, and an alt account where you can. Keep DevTools open (Ctrl+Sh
 ## 4. Results
 | Date | Test | Result | Notes |
 |---|---|---|---|
-| | | | |
+| 2026-12-04 | M2 open dashboard | **FAIL → fixed, retest pending** | "useStateFromStores tried to load a non-existent store. Loaded 0 stores". `observer.ts` built its store arrays at module load, before Vencord's `@webpack/common` stores were assigned. Now built on first use. Bug dated from the first session; static checks cannot catch it |

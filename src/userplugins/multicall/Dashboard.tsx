@@ -14,7 +14,7 @@ import { RenderModalProps } from "@vencord/discord-types";
 import { Modal, useEffect, useState, useStateFromStores } from "@webpack/common";
 
 import { canToggleAudio, joinCall, leaveCall, toggleDeafen, toggleMute } from "./actions";
-import { buildSnapshot, ChannelRow, channelRowStores, describeChannels, getAccountConnections, getChannelRef, hubStores } from "./observer";
+import { buildSnapshot, ChannelRow, describeChannels, getAccountConnections, getChannelRef, getChannelRowStores, getHubStores } from "./observer";
 import { isProbeRunning, probeBlocker, runSecondConnectionProbe, subscribeProbeRunning } from "./probe";
 import { settings } from "./settings";
 import {
@@ -201,7 +201,7 @@ function ChannelList({ title, rows, empty, secondary }: {
 
 function useRows(channelIds: string[]): ChannelRow[] {
     return useStateFromStores(
-        channelRowStores,
+        getChannelRowStores(),
         () => describeChannels(channelIds),
         [channelIds.join(",")],
         (a, b) => JSON.stringify(a) === JSON.stringify(b)
@@ -291,7 +291,7 @@ function Diagnostics({ snapshot }: { snapshot: HubSnapshot; }) {
 }
 
 function OtherSessions() {
-    const connections = useStateFromStores(hubStores, getAccountConnections, [], sameJson);
+    const connections = useStateFromStores(getHubStores(), getAccountConnections, [], sameJson);
     const others = connections.filter(c => !c.thisClient);
 
     return (
@@ -323,7 +323,7 @@ function SecondConnectionTest({ snapshot }: { snapshot: HubSnapshot; }) {
 
     const ids = [...new Set([...savedCalls, ...recentCalls].map(c => c.channelId))].slice(0, 8);
     const candidates = useStateFromStores(
-        hubStores,
+        getHubStores(),
         () => ids.map(id => ({ ...getChannelRef(id), blocker: probeBlocker(id) })),
         [ids.join(","), running],
         sameJson
@@ -394,7 +394,7 @@ function SecondConnectionTest({ snapshot }: { snapshot: HubSnapshot; }) {
 }
 
 function DashboardBody() {
-    const snapshot = useStateFromStores(hubStores, buildSnapshot, [], (a, b) => snapshotKey(a) === snapshotKey(b));
+    const snapshot = useStateFromStores(getHubStores(), buildSnapshot, [], (a, b) => snapshotKey(a) === snapshotKey(b));
     const { showDiagnostics } = settings.use(["showDiagnostics"]);
 
     return (

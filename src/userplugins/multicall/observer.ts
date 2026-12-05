@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { FluxStore } from "@vencord/discord-types";
 import {
     ChannelStore,
     GuildStore,
@@ -179,14 +180,22 @@ export function describeChannels(channelIds: string[]): ChannelRow[] {
     return channelIds.map(id => ({ ...getChannelRef(id), count: getLiveParticipantCount(id) }));
 }
 
-export const channelRowStores = [VoiceStateStore, ChannelStore, GuildStore];
+// The common stores are assigned once Discord loads, after this module is evaluated, so build the lists on first use
+let channelRowStores: FluxStore[] | undefined;
+let hubStores: FluxStore[] | undefined;
 
-export const hubStores = [
-    VoiceStateStore,
-    SelectedChannelStore,
-    RTCConnectionStore,
-    MediaEngineStore,
-    UserStore,
-    ChannelStore,
-    GuildStore
-];
+export function getChannelRowStores(): FluxStore[] {
+    return channelRowStores ??= [VoiceStateStore, ChannelStore, GuildStore];
+}
+
+export function getHubStores(): FluxStore[] {
+    return hubStores ??= [
+        VoiceStateStore,
+        SelectedChannelStore,
+        RTCConnectionStore,
+        MediaEngineStore,
+        UserStore,
+        ChannelStore,
+        GuildStore
+    ];
+}

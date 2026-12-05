@@ -22,5 +22,6 @@
 - Never read tokens, session ids or auth stores. Never open extra Gateway or voice sessions. No self-bots, no token reuse, no DAVE bypass.
 - Resolve Discord internals that no upstream plugin uses with non-throwing `find(filters...)` at runtime. Hide the feature when the lookup misses.
 - Keep `state.ts` free of Discord imports so `node:test` can run it.
+- Never read `@webpack/common` stores at module top level (e.g. `const list = [VoiceStateStore]`). They are `let` bindings assigned after plugins load, so read them inside functions. Typecheck, lint and the build cannot catch this.
 - Mark every claim in ARCHITECTURE.md as [S] source, [R] runtime-observed, [D] Discord docs or [U] unverified.
 - Make targeted edits. After each work session, update TODO.md and the DEVELOPMENT.md log.
